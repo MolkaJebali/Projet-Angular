@@ -10,9 +10,29 @@ export class Conference {
     public readonly dateTime: string,
     public readonly dateLabel: string,
     public readonly description: string,
-    public readonly placesLabel: string,
-    public readonly placesClass: string,
-    public readonly isFull: boolean,
+    public availableSeats: number,
     public readonly organizers: Organizer[],
   ) {}
+
+  get placesLabel(): string {
+    if (this.availableSeats === 0) {
+      return 'Complet';
+    }
+
+    return this.availableSeats <= 12
+      ? `Plus que ${this.availableSeats} places`
+      : `${this.availableSeats} places disponibles`;
+  }
+
+  get placesClass(): string {
+    if (this.availableSeats === 0) {
+      return 'text-bg-danger';
+    }
+
+    return this.availableSeats <= 12 ? 'text-bg-warning' : 'text-bg-success';
+  }
+
+  get isFull(): boolean {
+    return this.availableSeats === 0;
+  }
 }

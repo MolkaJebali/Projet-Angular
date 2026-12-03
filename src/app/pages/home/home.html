@@ -8,10 +8,17 @@
 
     <div class="row justify-content-center">
       <div class="col-12 col-md-8 col-lg-6">
-        <div class="input-group input-group-lg">
-          <input type="search" class="form-control" placeholder="Rechercher une conférence, une ville..." aria-label="Rechercher">
-          <button class="btn btn-primary" type="button">Rechercher</button>
-        </div>
+        <form class="input-group input-group-lg" (submit)="searchConferences($event)">
+          <input
+            type="search"
+            class="form-control"
+            placeholder="Rechercher par ID, conférence ou ville..."
+            aria-label="Rechercher par identifiant, conférence ou ville"
+            [value]="searchTerm"
+            (input)="onSearchInput($event)"
+          >
+          <button class="btn btn-primary" type="submit">Rechercher</button>
+        </form>
       </div>
     </div>
   </div>
@@ -23,7 +30,7 @@
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
     <div>
       <h2 class="h3 fw-bold mb-1">Prochaines conférences</h2>
-      <p class="text-body-secondary mb-0">{{ conferences.length }} conférences disponibles</p>
+      <p class="text-body-secondary mb-0">{{ filteredConferences.length }} conférences disponibles</p>
     </div>
     <select class="form-select w-auto" aria-label="Trier les conférences">
       <option selected>Trier par date</option>
@@ -33,7 +40,7 @@
   </div>
 
   <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-    @for (conference of conferences; track conference.id) {
+    @for (conference of filteredConferences; track conference.id) {
       <div class="col">
         <article class="card h-100 border-0 shadow-sm overflow-hidden">
           <img [src]="conference.image" class="card-img-top" [alt]="conference.imageAlt">
@@ -58,7 +65,7 @@
             @if (conference.isFull) {
               <button class="btn btn-secondary mt-auto" disabled>Complet</button>
             } @else {
-              <a href="#" class="btn btn-primary mt-auto">Réserver ma place</a>
+              <a [routerLink]="['/conference', conference.id]" class="btn btn-primary mt-auto">Voir les détails</a>
             }
           </div>
         </article>

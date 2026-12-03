@@ -1,0 +1,33 @@
+<main class="container py-5">
+  @if (conference) {
+    <article class="card border-0 shadow-sm overflow-hidden">
+      <img [src]="conference.image" class="card-img-top" [alt]="conference.imageAlt">
+      <div class="card-body">
+        <span class="badge {{ conference.placesClass }} mb-3">{{ conference.placesLabel }}</span>
+        <h1 class="h2 fw-bold">{{ conference.title }}</h1>
+        <p class="text-body-secondary mb-2">📍 {{ conference.location }}</p>
+        <p class="text-body-secondary">📅 {{ conference.dateLabel }}</p>
+        <p>{{ conference.description }}</p>
+
+        @if (reservationMessage) {
+          <div class="alert" [class.alert-success]="reservationSucceeded" [class.alert-warning]="!reservationSucceeded" role="status">
+            {{ reservationMessage }}
+          </div>
+        }
+
+        @if (conference.isFull) {
+          <button class="btn btn-secondary" disabled>Complet</button>
+        } @else {
+          <button class="btn btn-primary" (click)="reserveSeat()">Réserver ma place</button>
+        }
+
+        <a routerLink="/home" class="btn btn-outline-secondary ms-2">Retour aux conférences</a>
+      </div>
+    </article>
+  } @else {
+    <div class="alert alert-warning">
+      Cette conférence est introuvable.
+      <a routerLink="/home" class="alert-link">Retourner à l'accueil</a>
+    </div>
+  }
+</main>
