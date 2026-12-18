@@ -1,0 +1,82 @@
+<section class="organizers-section container py-4">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+      <h2 class="h3 fw-bold mb-1">Organisateurs ({{ organizers().length }})</h2>
+      <p class="text-body-secondary mb-0">Les personnes qui organisent les conférences.</p>
+    </div>
+    <button class="btn btn-outline-primary" type="button" (click)="toggleForm()">
+      @if (showForm()) {
+        Fermer le formulaire
+      } @else {
+        + Ajouter un organisateur
+      }
+    </button>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  }
+
+  @if (showForm()) {
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body">
+        <h3 class="h5 fw-bold mb-3">Nouvel organisateur</h3>
+        <form [formGroup]="organizerForm" (ngSubmit)="addOrganizer()" class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label">Nom</label>
+            <input type="text" class="form-control" formControlName="name" placeholder="Nom complet">
+            @if (organizerForm.get('name')?.touched && organizerForm.get('name')?.invalid) {
+              <small class="text-danger">Le nom est obligatoire (3 caractères min).</small>
+            }
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" formControlName="email" placeholder="email@exemple.com">
+            @if (organizerForm.get('email')?.touched && organizerForm.get('email')?.invalid) {
+              <small class="text-danger">Veuillez saisir un email valide.</small>
+            }
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Université</label>
+            <input type="text" class="form-control" formControlName="university" placeholder="Ex : ESPRIT">
+            @if (organizerForm.get('university')?.touched && organizerForm.get('university')?.invalid) {
+              <small class="text-danger">L'université est obligatoire.</small>
+            }
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-primary" [disabled]="!isValid()">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+    @for (organizer of organizers(); track organizer.id) {
+      <div class="col">
+        <div class="card organizer-card h-100 border-0 shadow-sm text-center">
+          <div class="card-body d-flex flex-column align-items-center p-4">
+            <img
+              class="organizer-picture mb-3"
+              [src]="organizer.picture"
+              [alt]="organizer.name"
+            >
+            <h3 class="h5 card-title fw-bold mb-2">{{ organizer.name }}</h3>
+            <a class="organizer-email mb-2" [href]="'mailto:' + organizer.email">
+              {{ organizer.email }}
+            </a>
+            <p class="text-body-secondary small mb-3">{{ organizer.university }}</p>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-danger mt-auto"
+              (click)="deleteOrganizer(organizer.id)">
+              Supprimer
+            </button>
+          </div>
+        </div>
+      </div>
+    } @empty {
+      <p class="text-body-secondary">Aucun organisateur disponible.</p>
+    }
+  </div>
+</section>

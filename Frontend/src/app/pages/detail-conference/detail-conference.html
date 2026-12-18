@@ -1,0 +1,54 @@
+<main class="container py-5">
+  @if (conference(); as conf) {
+    <div class="card border-0 shadow-sm overflow-hidden">
+      <img [src]="conf.picture" class="card-img-top" [alt]="conf.title">
+      <div class="card-body">
+        <span
+          class="badge mb-3"
+          [class.text-bg-danger]="conf.nbrMax == conf.nbrReservation"
+          [class.text-bg-success]="conf.nbrMax > conf.nbrReservation">
+          @if (conf.nbrMax == conf.nbrReservation) {
+            Complet
+          } @else {
+            {{ conf.nbrMax - conf.nbrReservation }} places disponibles
+          }
+        </span>
+
+        <h1 class="h2 fw-bold">{{ conf.title | uppercase }}</h1>
+        <p class="text-body-secondary">Date : {{ conf.date | date:'dd/MM/yyyy' }}</p>
+        <p>{{ conf.description }}</p>
+
+        <p class="mb-3">
+          <strong>Organisée par :</strong>
+          @for (organizer of conf.organizers; track organizer.id; let last = $last) {
+            <span>{{ organizer.name }}@if (!last) {, }</span>
+          } @empty {
+            <span class="text-body-secondary">Aucun organisateur</span>
+          }
+        </p>
+
+        @if (reservationMessage()) {
+          <div
+            class="alert"
+            [class.alert-success]="reservationSucceeded()"
+            [class.alert-warning]="!reservationSucceeded()">
+            {{ reservationMessage() }}
+          </div>
+        }
+
+        @if (conf.nbrMax == conf.nbrReservation) {
+          <button class="btn btn-secondary" disabled>Complet</button>
+        } @else {
+          <button class="btn btn-primary" (click)="reserveSeat()">Réserver ma place</button>
+        }
+
+        <a routerLink="/home" class="btn btn-outline-secondary ms-2">Retour aux conférences</a>
+      </div>
+    </div>
+  } @else {
+    <div class="alert alert-warning">
+      Cette conférence est introuvable.
+      <a routerLink="/home" class="alert-link">Retourner à l'accueil</a>
+    </div>
+  }
+</main>

@@ -1,0 +1,88 @@
+<header class="bg-dark text-light py-5">
+  <div class="container text-center py-4">
+    <h1 class="display-5 fw-bold mb-3">Les conférences à ne pas manquer</h1>
+    <p class="lead text-secondary mb-4">
+      Découvrez les prochains événements tech, data et innovation en Tunisie et réservez votre place.
+    </p>
+
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-8 col-lg-6">
+        <form class="input-group input-group-lg" (ngSubmit)="search()">
+          <input
+            type="search"
+            name="searchTitle"
+            class="form-control"
+            placeholder="Rechercher une conférence par titre..."
+            [(ngModel)]="searchTitle"
+          >
+          <button class="btn btn-primary" type="submit">Rechercher</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container pt-5 pb-3">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="h3 fw-bold mb-1">Prochaines conférences</h2>
+      <p class="text-body-secondary mb-0">{{ conferences().length }} conférences disponibles</p>
+    </div>
+    <a routerLink="/list" class="btn btn-outline-primary">Gérer les conférences</a>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-warning">{{ errorMessage() }}</div>
+  }
+
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @for (conf of conferences(); track conf.id) {
+      @if (!searchTitle || conf.title.toLowerCase().includes(searchTitle.toLowerCase())) {
+        <div class="col">
+          <div class="card h-100 border-0 shadow-sm overflow-hidden">
+            <img [src]="conf.picture" class="card-img-top" [alt]="conf.title">
+            <div class="card-body d-flex flex-column">
+              <span
+                class="badge align-self-start mb-2"
+                [class.text-bg-danger]="conf.nbrMax == conf.nbrReservation"
+                [class.text-bg-success]="conf.nbrMax > conf.nbrReservation">
+                @if (conf.nbrMax == conf.nbrReservation) {
+                  Complet
+                } @else {
+                  {{ conf.nbrMax - conf.nbrReservation }} places disponibles
+                }
+              </span>
+
+              <h3 class="h5 card-title fw-bold">{{ conf.title | uppercase }}</h3>
+              <p class="text-body-secondary small mb-2">
+                Date : {{ conf.date | date:'dd/MM/yyyy' }}
+              </p>
+              <p class="card-text text-body-secondary">{{ conf.description }}</p>
+
+              <p class="small mb-3">
+                <strong>Organisée par :</strong>
+                @for (organizer of conf.organizers; track organizer.id; let last = $last) {
+                  <span>{{ organizer.name }}@if (!last) {, }</span>
+                } @empty {
+                  <span class="text-body-secondary">Aucun organisateur</span>
+                }
+              </p>
+
+              @if (conf.nbrMax == conf.nbrReservation) {
+                <button class="btn btn-secondary mt-auto" disabled>Complet</button>
+              } @else {
+                <a [routerLink]="['/conference', conf.id]" class="btn btn-primary mt-auto">
+                  Voir les détails
+                </a>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    } @empty {
+      <p class="text-body-secondary">Aucune conférence disponible.</p>
+    }
+  </div>
+</main>
+
+<app-organizer-list />
